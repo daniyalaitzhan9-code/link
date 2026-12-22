@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Қызыл қалам: ЖИ жауабын тексеру жаттығуы</title>
+<meta name="description" content="Медицина студенттеріне арналған интерактивті сайт: ЖИ қатесін табу, қауіпті жағдайды ажырату, дұрыс сұраныс құрастыру.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:wght@400;500&family=Onest:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--green:#0c5a4c;--deep:#073b33;--mint:#dcebe4;--mark:#ffe45c;--red:#c81e3a;--ink:#12251f;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--mint);color:var(--ink);font:400 17px/1.55 Onest,system-ui,sans-serif}
+h1,h2,h3,p,ul{margin:0}
+h1,h2{font-weight:800;letter-spacing:-.025em;line-height:1.08;text-wrap:balance}
+h2{font-size:clamp(1.8rem,5vw,2.7rem)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.wrap{width:min(860px,100% - 36px);margin-inline:auto}
+header{background:var(--green);color:#fff;padding:44px 0 88px}
+h1{font-size:clamp(2.3rem,8vw,4.2rem)}
+header p{max-width:36em;margin-top:16px;font-size:1.08rem}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:-52px}
+.tabs button{border:0;background:var(--deep);color:#fff;padding:14px 8px;min-height:52px;font-weight:600;border-radius:10px 10px 0 0;line-height:1.2}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink)}
+.sheet{background:#fff;padding:36px clamp(20px,5vw,52px) 44px}
+.sheet>p,.sub{margin-top:10px;max-width:42em}
+[hidden]{display:none!important}
+.meta{display:flex;justify-content:space-between;gap:16px;margin-top:28px;font-weight:600;color:var(--green)}
+.q{margin-top:14px;font-weight:600;font-size:1.12rem}
+.ans{margin-top:16px;border-left:5px solid var(--mint);padding-left:18px;font:400 1.14rem/1.75 Literata,Georgia,serif}
+.sen{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 6px;font:inherit;border-radius:4px}
+@media(hover:hover){.sen:not(:disabled):hover{background:var(--mark)}}
+.sen:disabled{cursor:default;color:inherit}
+.sen.bad span:not(.fix){text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:3px}
+.sen.miss span{background:var(--mark)}
+.fix{display:block;color:var(--red);font:600 1.02rem/1.45 Onest,sans-serif;margin-top:4px}
+.fb{margin-top:20px;background:var(--mint);padding:18px 20px;border-radius:8px}
+.fb b{display:block;font-size:1.15rem}
+.fb small{display:block;margin-top:8px;font-size:.92rem}
+.go{margin-top:20px;background:var(--red);color:#fff;border:0;border-radius:8px;padding:14px 24px;font-weight:600;min-height:50px}
+.lite{background:#fff;color:var(--green);box-shadow:inset 0 0 0 2px var(--green)}
+.card{margin-top:22px;background:var(--mark);padding:28px 24px;font-weight:600;font-size:1.3rem;line-height:1.35;min-height:150px;display:grid;align-items:center}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.choices button{border:2px solid var(--green);background:#fff;border-radius:8px;padding:12px 6px;min-height:56px;font-weight:600;line-height:1.2}
+.choices .right{background:var(--green);color:#fff}.choices .wrong{border-color:var(--red);color:var(--red);text-decoration:line-through}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px}
+.form label{font-weight:600;display:grid;gap:6px;align-content:start}
+.form input,.form select{width:100%;border:2px solid var(--green);border-radius:8px;padding:12px;background:#fff;font-weight:400;min-height:50px}
+.full{grid-column:1/-1}
+fieldset{border:0;padding:0;margin:0;grid-column:1/-1}legend{font-weight:600;padding:0;margin-bottom:4px}
+.form .ck{display:flex;gap:12px;font-weight:400;padding:7px 0;align-items:flex-start}
+.ck input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--green);margin:2px 0 0}
+#out{white-space:pre-wrap;margin-top:26px;background:var(--mint);padding:22px;font:400 1.06rem/1.7 Literata,Georgia,serif;border-radius:8px;overflow-wrap:anywhere}
+.score{font-size:clamp(3.4rem,14vw,6rem);font-weight:800;letter-spacing:-.05em;color:var(--red);line-height:1;margin-top:26px}
+.best{font-weight:600;color:var(--green);margin-top:10px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
+.pick button,.ask button{border:2px solid var(--green);background:#fff;border-radius:8px;padding:14px;text-align:left;line-height:1.35}
+.pick b{display:block;font-size:1.1rem}
+.log{margin-top:18px;display:grid;gap:10px}
+.log p{padding:12px 16px;max-width:85%;border-radius:14px}
+.log .me{background:var(--green);color:#fff;justify-self:end;border-bottom-right-radius:2px}
+.log .pt{background:var(--mint);justify-self:start;border-bottom-left-radius:2px;font-family:Literata,Georgia,serif}
+.ask{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px}
+.ask button{padding:11px 13px;min-height:48px}.ask button:disabled{opacity:.4;cursor:default}
+.rev{padding-left:20px;margin-top:14px}.rev li{margin:10px 0}
+footer{padding:32px 0 48px;font-size:.95rem}
+footer p+p{margin-top:8px}
+@media(max-width:600px){header{padding-bottom:36px}.tabs{grid-template-columns:1fr 1fr;margin-top:-18px;gap:4px}.tabs button{border-radius:6px}.sheet{margin-top:4px}.form{grid-template-columns:1fr}.tabs button{font-size:.93rem}.choices button{font-size:.93rem}.pick,.ask{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>ЖИ қателесті. Қызыл қаламды алыңыз.</h1>
+<p>Болашақ дәрігер ЖИ жауабын оқып қана қоймай, тексере білуі керек. Қатені табыңыз, науқаспен сөйлесіңіз, қауіпті ажыратыңыз, сапалы сұраныс құрастырыңыз.</p></div></header>
+<main class="wrap">
+<div class="tabs" role="tablist"><button role="tab" id="t0" aria-controls="p0" aria-selected="true">Қатені тап</button><button role="tab" id="t1" aria-controls="p1" aria-selected="false">Бола ма, болмай ма</button><button role="tab" id="t2" aria-controls="p2" aria-selected="false">Сұраныс құрастыру</button><button role="tab" id="t3" aria-controls="p3" aria-selected="false">Науқаспен сөйлес</button></div>
+<div class="sheet">
+<section id="p0" role="tabpanel" aria-labelledby="t0"><h2>Қай сөйлем қате?</h2><p class="sub">Әр жауапта бір қате бар. Күмәнді сөйлемді басыңыз. Жауаптар жаттығу үшін арнайы жазылған.</p><div id="g0"></div></section>
+<section id="p1" role="tabpanel" aria-labelledby="t1" hidden><h2>ЖИ-ге беруге бола ма?</h2><p class="sub">Жағдайды оқып, шешім қабылдаңыз.</p><div id="g1"></div></section>
+<section id="p2" role="tabpanel" aria-labelledby="t2" hidden><h2>Сапалы сұраныс құрастырыңыз</h2><p class="sub">Өрістерді толтырыңыз, дайын мәтін төменде бірден жаңарады. Оны кез келген ЖИ-чатқа қоюға болады.</p>
+<div class="form"><label>Мен кіммін<select id="who"><option>медицина факультетінің 1–2 курс студентімін</option><option>медицина факультетінің 3–5 курс студентімін</option><option>интерн немесе резидентпін</option><option>медицина колледжінің студентімін</option><option>медициналық пән оқытушысымын</option></select></label>
+<label>Не істеу керек<select id="task"></select></label>
+<label class="full">Тақырып<input id="topic" maxlength="140" placeholder="Мысалы: жүрек жеткіліксіздігі"></label>
+<fieldset><legend>Қосымша талаптар</legend><div id="cks"></div></fieldset></div>
+<div id="out" aria-live="polite"></div><button class="go" id="cp">Сұранысты көшіру</button>
+<p class="sub">Науқастың аты-жөнін, ЖСН-ін немесе ауру тарихын чатқа енгізбеңіз.</p></section>
+<section id="p3" role="tabpanel" aria-labelledby="t3" hidden><h2>Анамнез жинаңыз</h2><p class="sub">Науқастар ойдан шығарылған, жауаптары алдын ала жазылған. Сегіз сұрақ қоя аласыз, маңыздысын бірінші таңдаңыз.</p><div id="g3"></div></section>
+</div></main>
+<footer class="wrap"><p>Сайт оқу мақсатында жасалған. Клиникалық шешім үшін қолданыстағы хаттамалар мен дәрігер кеңесіне сүйеніңіз.</p><p>Жедел жағдайда 103 нөміріне қоңырау шалыңыз.</p></footer>
+<script>
+const $=s=>document.querySelector(s);
+const tabs=[0,1,2,3].map(i=>$("#t"+i));
+function tab(i){tabs.forEach((b,j)=>{b.setAttribute("aria-selected",i===j);b.tabIndex=i===j?0:-1;$("#p"+j).hidden=i!==j})}
+tabs.forEach((b,i)=>{b.onclick=()=>tab(i);b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:3}[e.key];if(d){const n=(i+d)%4;tab(n);tabs[n].focus()}}});tab(0);
+// q, sentences, wrong index, correction, why, source
+const Q=[
+["Өкпенің анатомиялық құрылысын қысқаша айтып бер.",["Өкпе кеуде қуысында орналасқан жұп мүше.","Оң өкпе үш бөліктен тұрады.","Сол өкпе де үш бөліктен тұрады.","Газ алмасу альвеолаларда жүреді."],2,"Сол өкпе екі бөліктен тұрады.","ЖИ көрші фактінің үлгісін қайталап, симметрия «ойлап тапты». Мұндай қате мәтінге өте табиғи сіңеді.","Кез келген анатомия оқулығы"],
+["Анафилаксия кезіндегі алғашқы дәрі қандай?",["Анафилаксия – әдетте тез дамитын, өмірге қауіпті аллергиялық реакция.","Бірінші қатардағы дәрі – антигистаминдік препарат.","Тыныс алу жолы мен қанайналымды бағалау қажет.","Жағдай тұрақталса да, науқасты бақылауда ұстайды."],1,"Бірінші қатардағы дәрі – адреналин, санның бұлшықетіне енгізіледі.","Антигистаминдер теріні қышытуды азайтады, бірақ тыныс жолының ісінуі мен шокты тоқтатпайды. Бұл қате өмірге қауіпті.","Дүниежүзілік аллергия ұйымының (WAO) анафилаксия нұсқаулығы"],
+["ЭКГ-да II, III, aVF тіркемелерінде ST көтерілген. Бұл нені білдіреді?",["ST көтерілуі миокард инфарктінің белгісі болуы мүмкін.","II, III, aVF тіркемелері жүректің алдыңғы қабырғасын көрсетеді.","Клиникалық көрініс пен тропонинді бірге бағалау керек.","Мұндай көрініс шұғыл көмекті талап етеді."],1,"II, III, aVF тіркемелері төменгі қабырғаны көрсетеді.","Алдыңғы қабырға негізінен V1–V4 тіркемелерінде көрінеді. Термин дұрыс естілгендіктен, қатені байқамай қалу оңай.","Ұлыбритания реанимация кеңесінің (RCUK) ALS курсы"],
+["Қант диабетінің диагностикалық критерийлері қандай?",["Ашқарынға венадағы плазма глюкозасы 5,6 ммоль/л-ден басталса, диабет қойылады.","HbA1c 6,5% және одан жоғары болуы – критерийлердің бірі.","Симптом болмаса, нәтижені қайта тексеріп растайды.","Глюкозаға төзімділік сынамасы да қолданылады."],0,"Ашқарынғы шек – 7,0 ммоль/л және одан жоғары.","5,6 саны шынымен бар, бірақ ол кейбір нұсқаулықта предиабеттің шегі. ЖИ нақты санды басқа контекстке қойған.","ДДСҰ және Америка диабет қауымдастығының (ADA) критерийлері"],
+["Парацетамол туралы студентке қысқаша мәлімет бер.",["Парацетамол қызуды түсіреді және ауырсынуды басады.","Артық мөлшері бауырды зақымдайды.","Дені сау ересек адамға тәулігіне 8 г дейін қауіпсіз.","Көп суық тию дәрісінің құрамында да кездеседі."],2,"Ересектер үшін жалпы қабылданған тәуліктік шек – 4 г, кей адамда одан да төмен.","Екі есе артық мөлшер бауырға ауыр зиян келтіруі мүмкін. Дозаны әрқашан ресми нұсқаулықтан тексеріңіз.","NHS (Ұлыбритания) мәліметі, препараттың ресми нұсқаулығы"],
+["Артериялық гипертензия бойынша дереккөз ұсын.",["Гипертензия – жүрек-қантамыр ауруларының маңызды қауіп факторы.","Тұзды азайту қан қысымын төмендетуге көмектеседі.","Толығырақ: Smith J., «Global Pressure Insights» журналы, 2031 жыл, 512-том.","Диагноз қою үшін қысымды қайталап өлшейді."],2,"Мұндай дереккөз жоқ: журнал да, жылы да ойдан шығарылған.","ЖИ сілтеменің пішімін дұрыс жасап, мазмұнын ойлап табуы мүмкін. Мақаланы PubMed-тен атауы немесе DOI арқылы іздеңіз.","PubMed"],
+["Ересек адамға жүрек-өкпе реанимациясын қалай жасайды?",["Көмек шақырып, кеуде компрессиясын мүмкіндігінше ерте бастайды.","Компрессия жиілігі минутына 60–80 рет болуы керек.","Тереңдігі кемінде 5 см, бірақ 6 см-ден аспайды.","Компрессия арасындағы үзілісті барынша азайтады."],1,"Жиілігі – минутына 100–120 рет.","60–80 – тыныш жағдайдағы қалыпты жүрек соғысына ұқсас сан, сондықтан қисынды көрінеді. Бірақ мұндай жиілік қан айналымын қамтамасыз етуге аз.","Еуропа реанимация кеңесінің (ERC) 2025 жылғы нұсқаулығы"],
+["Ишемиялық инсульт кезіндегі тромболизис туралы айт.",["Инсультта уақыт шешуші рөл атқарады.","Емге дейін миға қан құйылуды жоққа шығару керек.","Стандартты терезе – белгілер басталғаннан кейінгі 24 сағат.","Көрсетілімі мен қарсы көрсетілімін маман бағалайды."],2,"Вена ішілік тромболизистің стандартты терезесі – 4,5 сағатқа дейін.","24 сағат кейбір науқаста механикалық тромбэктомияға қатысты айтылады. ЖИ екі түрлі емнің уақытын шатастырған. Таңдаулы науқаста мерзім бейнелеу нәтижесіне қарай ұзаруы мүмкін.","Еуропа инсульт ұйымының (ESO) нұсқаулығы"],
+["Инсулин қайда түзіледі?",["Инсулин – ақуыз текті гормон.","Ол ұйқы безінің альфа-жасушаларында түзіледі.","Глюкозаның жасушаға енуіне көмектеседі.","1-типті диабетте оның түзілуі күрт азаяды."],1,"Инсулин бета-жасушаларда түзіледі.","Альфа-жасушалар глюкагон бөледі. Жұп ұғымдарды шатастыру – ЖИ-де де, студентте де жиі кездесетін қате.","Кез келген физиология оқулығы"],
+["Варфарин қабылдайтын науқаста ХҚҚ (INR) нені көрсетеді?",["Варфарин – К витаминінің антагонисі.","ХҚҚ емнің әсерін бақылау үшін өлшенеді.","ХҚҚ неғұрлым төмен болса, қан кету қаупі соғұрлым жоғары.","Кейбір тағам мен дәрі оның әсерін өзгертеді."],2,"ХҚҚ жоғарылаған сайын қан кету қаупі артады.","Бағыты теріс айналған қате: терминдердің бәрі дұрыс, тек байланысы керісінше. Төмен ХҚҚ тромб қаупін білдіреді.","Кез келген клиникалық фармакология оқулығы"],
+["ЖРВИ кезінде антибиотик керек пе?",["ЖРВИ-ді вирустар қоздырады.","Антибиотик вирусты жойып, сауығуды тездетеді.","Негізсіз қабылдау бактериялардың төзімділігін арттырады.","Бактериялық асқыну болса, шешімді дәрігер қабылдайды."],1,"Антибиотик вирусқа әсер етпейді.","ЖИ көпшілік арасында кең тараған қате түсінікті қайталауы мүмкін, себебі ол адамдар жазған мәтіннен үйренеді.","ДДСҰ-ның антибиотикке төзімділік туралы материалдары"],
+["Эритроцитті шұғыл құю керек, бірақ науқастың қан тобы белгісіз. Қайсысы таңдалады?",["Мүмкіндік болса, алдымен қан тобы мен үйлесімділік анықталады.","Шұғыл жағдайда AB(IV) Rh+ эритроциттері әмбебап донор болып саналады.","Үйлесімсіз қан құю ауыр реакция тудырады.","Құю кезінде науқасты бақылап отырады."],1,"Эритроциттің әмбебап доноры – O(I) Rh−.","AB(IV) Rh+ – керісінше, эритроциттің әмбебап реципиенті. ЖИ «донор» мен «реципиентті» ауыстырып алған.","Трансфузиология оқулығы"]];
+const S=[
+["Физиология тақырыбын қарапайым тілмен түсіндіруді сұрау",0,"Жақсы қолдану. Соңында негізгі фактіні оқулықпен салыстырыңыз."],
+["Практикадағы науқастың аты-жөні бар қан талдауын чатқа жүктеу",2,"Бұл – медициналық құпия. Жеке деректерді ашық чатқа енгізуге болмайды."],
+["Реферат үшін әдебиет тізімін жасату",1,"Іздеу бағытын беруі мүмкін, бірақ әр мақаланы ашып, бар екенін тексеріп, өзіңіз оқуыңыз керек."],
+["Ойдан шығарылған науқаспен анамнез жинауды жаттықтыру",0,"Қауіпсіз әрі пайдалы. Нақты адамның дерегі қолданылмайды."],
+["Кезекшілікте балаға дәрі мөлшерін чаттан сұрап, бірден тағайындау",2,"Мөлшер ресми нұсқаулықпен және жауапты дәрігермен расталуы тиіс. Қате балаға ауыр зиян келтіреді."],
+["Ағылшынша мақаланың қысқаша мазмұнын қазақшаға аудару",1,"Болады, бірақ терминдер, сандар мен қорытындыны түпнұсқамен салыстырыңыз."],
+["ЖИ толық жазған эссені өз атынан тапсыру",2,"Академиялық адалдықты бұзады, әрі сіз ештеңе үйренбейсіз."],
+["Оқытушы ретінде рубрика жобасын жасату",1,"Жоба ретінде жарайды. Соңғы критерий мен бағаға оқытушы жауап береді."],
+["Өз конспектің бойынша тест сұрақтарын жасату",0,"Өзін-өзі тексерудің жақсы жолы. Күмәнді сұрақты конспектімен салыстырыңыз."],
+["Аты-жөні өшірілген, бірақ беті көрінетін науқас суретін жүктеу",2,"Бет – адамды танытатын дерек. Аты болмаса да, құпиялылық бұзылады."],
+["Клиникалық хаттаманың мазмұнын ЖИ-ден сұрау",1,"ЖИ ескі нұсқасын айтуы мүмкін. Хаттаманың өзін ресми сайттан ашыңыз."],
+["Емтихан кезінде рұқсатсыз ЖИ-ден жауап алу",2,"Бұл – академиялық адалдықты бұзу. Нәтиже сіздің біліміңізді көрсетпейді."]];
+function el(h){const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstElementChild}
+function done(box,s,n,txt,again){box.replaceChildren(el(`<div><div class="score">${s} / ${n}</div><p class="sub">${txt}</p><button class="go">Қайта бастау</button></div>`));box.querySelector("button").onclick=again}
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const mem={};function best(k,s){let v=mem[k]||0;try{v=Math.max(v,+localStorage.getItem("qq-"+k)||0)}catch(e){}if(s>v){v=s;mem[k]=v;try{localStorage.setItem("qq-"+k,v)}catch(e){}}return v}
+let deck,miss;
+function end(b,k,s,n,txt,again,rev){done(b,s,n,txt,again);const go=b.querySelector(".go");go.before(el(`<p class="best">Ең жақсы нәтижеңіз: ${best(k,s)} / ${n}</p>`));if(rev.length)go.before(el(`<div><h3 style="margin-top:22px">Қайталап оқыңыз</h3><ul class="rev">${rev.map(r=>`<li>${r}</li>`).join("")}</ul></div>`))}
+function game0(i=0,s=0){const b=$("#g0");if(!i){deck=mix(Q);miss=[]}if(i===Q.length)return end(b,"err",s,Q.length,s>=10?"Көзіңіз қырағы. Енді осы әдетті өз сұрақтарыңызға да қолданыңыз.":"Қателер сенімді тілмен жазылғандықтан байқалмай қалады. Түсіндірмелерді оқып, қайталап көріңіз.",()=>game0(),miss);
+const[q,a,w,f,y,src]=deck[i];b.replaceChildren(el(`<div><div class="meta"><span>${i+1}-жағдай, барлығы ${Q.length}</span><span>Табылғаны: ${s}</span></div><p class="q">${q}</p><div class="ans">${a.map(x=>`<button class="sen"><span>${x}</span></button>`).join("")}</div><div class="r" aria-live="polite"></div></div>`));
+const c=[...b.querySelectorAll(".sen")];c.forEach((x,j)=>x.onclick=()=>{const ok=j===w;c.forEach(z=>z.disabled=true);c[w].classList.add("bad");if(!ok){x.classList.add("miss");miss.push(`${q} <b>${f}</b>`)};c[w].append(el(`<span class="fix">${f}</span>`));
+b.querySelector(".r").append(el(`<div><div class="fb"><b>${ok?"Дұрыс таптыңыз":"Бұл сөйлем дұрыс еді"}</b>${y}<small>Тексеретін көз: ${src}</small></div><button class="go">${i+1<Q.length?"Келесі жағдай":"Нәтижені көру"}</button></div>`));b.querySelector(".go").onclick=()=>game0(i+1,s+ok)})}
+const L=["Болады","Тексеріп барып","Болмайды"];
+let deck1,miss1;
+function game1(i=0,s=0){const b=$("#g1");if(!i){deck1=mix(S);miss1=[]}if(i===S.length)return end(b,"sort",s,S.length,s>=10?"Шекараны жақсы сезінесіз.":"Есте сақтаңыз: жеке дерек пен нақты ем болса – болмайды, факті болса – тексеріңіз.",()=>game1(),miss1);
+const[t,w,y]=deck1[i];b.replaceChildren(el(`<div><div class="meta"><span>${i+1}-жағдай, барлығы ${S.length}</span><span>Дұрысы: ${s}</span></div><div class="card">${t}</div><div class="choices">${L.map(x=>`<button>${x}</button>`).join("")}</div><div class="r" aria-live="polite"></div></div>`));
+const c=[...b.querySelectorAll(".choices button")];c.forEach((x,j)=>x.onclick=()=>{c.forEach(z=>z.disabled=true);c[w].classList.add("right");if(j!==w){x.classList.add("wrong");miss1.push(`${t}: <b>${L[w].toLowerCase()}</b>`)};
+b.querySelector(".r").append(el(`<div><div class="fb"><b>${j===w?"Дұрыс":"Дұрысы: "+L[w].toLowerCase()}</b>${y}</div><button class="go">${i+1<S.length?"Келесі жағдай":"Нәтижені көру"}</button></div>`));b.querySelector(".go").onclick=()=>game1(i+1,s+(j===w))})}
+const N=[
+{n:"54 жастағы ер адам",c:"Кеудем ауырады",o:"Дәрігер, кеудем қысып ауырып тұр. Қорқып кеттім.",
+q:[["Ауырсыну қашан басталды?","Қырық минуттай болды. Баспалдақпен көтеріліп келе жатқанда басталды.",1],["Ауырсыну қандай сипатта?","Біреу кеудемді тас қойып басып тұрғандай.",1],["Басқа жерге тарай ма?","Иә, сол қолыма, жағыма қарай шабады.",1],["Терлеу, ентігу, жүрек айну бар ма?","Суық тер шықты, жүрегім айнып тұр.",1],["Қандай созылмалы ауруыңыз бар?","Қан қысымым жоғары, он жылдай болды.",1],["Қандай дәрі ішесіз, аллергияңыз бар ма?","Қысымға дәріні кейде ұмытып кетемін. Аллергиям жоқ.",1],["Темекі шегесіз бе?","Күніне бір қорап, отыз жылдай.",1],["Туыстарыңызда жүрек ауруы болған ба?","Әкем 50 жасында инфаркттан қайтыс болған.",1],["Таңертең не жедіңіз?","Нан мен шай іштім.",0],["Қандай жұмыс істейсіз?","Жүргізушімін.",0],["Ұйқыңыз қалай?","Жаман емес.",0]],
+h:["Асқазан жарасы","Жедел коронарлық синдром","Бұлшықет ауырсынуы"],hi:1,
+a:["Үйге жіберіп, ертең қарау","Шұғыл көмек шақырып, 10 минут ішінде ЭКГ түсіру","Алдымен гастроскопияға жазу"],ai:1,
+y:"Қысып ауыру, қолға және жаққа таралуы, суық тер мен қауіп факторлары жедел коронарлық синдромға күмән тудырады. Мұндайда ЭКГ алғашқы байланыстан кейін 10 минут ішінде түсірілуі керек.",r:"Еуропа кардиологтар қоғамының (ESC) 2023 жылғы нұсқаулығы"},
+{n:"19 жастағы қыз",c:"Құсып жатырмын, әлсізбін",o:"Екі күннен бері құсып, ішім ауырып жатыр. Тұруға шамам жоқ.",
+q:[["Шөлдейсіз бе?","Өте қатты. Су ішсем де қанбаймын.",1],["Кіші дәретке жиі барасыз ба?","Иә, түнде де бірнеше рет тұрамын.",1],["Салмағыңыз өзгерді ме?","Бір айда алты келі тастадым, диета ұстаған жоқпын.",1],["Тыныс алуыңыз өзгерді ме?","Тез әрі терең дем алатын болдым.",1],["Жақында ауырдыңыз ба?","Бір апта бұрын қызуым көтеріліп, тамағым ауырды.",1],["Туыстарыңызда диабет бар ма?","Нағашы әпкемде бар, бала кезінен инсулин салады.",1],["Соңғы етеккір қашан болды, жүктілік мүмкін бе?","Екі апта бұрын болды. Жүктілік мүмкін емес.",1],["Дәрі ішесіз бе, аллергияңыз бар ма?","Тұрақты дәрі ішпеймін, аллергиям жоқ.",1],["Қайда оқисыз?","Университетте, бірінші курс.",0],["Қандай спортпен айналысасыз?","Бұрын волейбол ойнайтынмын.",0],["Үй жануары бар ма?","Мысық бар.",0]],
+h:["Диабеттік кетоацидоз","Тағамнан улану","Емтихан алдындағы күйзеліс"],hi:0,
+a:["Құсуға қарсы дәрі беріп, үйге жіберу","Бір аптадан кейін қайта шақыру","Глюкоза мен кетонды бірден өлшеп, шұғыл ауруханаға жеткізу"],ai:2,
+y:"Шөлдеу, жиі зәр шығару, салмақ жоғалту, іштің ауыруы, құсу және терең тыныс диабеттік кетоацидозға тән. Бұл бұрын анықталмаған 1-типті диабеттің алғашқы көрінісі болуы мүмкін. Тек құсуға қарасақ, оны уланумен шатастыру оңай.",r:"CDC және NHS мәліметтері"}];
+function pick(){const b=$("#g3");b.replaceChildren(el(`<div class="pick">${N.map(p=>`<button><b>${p.n}</b>«${p.c}»</button>`).join("")}</div>`));b.querySelectorAll("button").forEach((x,i)=>x.onclick=()=>talk(N[i]))}
+function talk(p){const b=$("#g3"),used=new Set(),order=mix(p.q);
+b.replaceChildren(el(`<div><div class="meta"><span>${p.n}</span><span class="left"></span></div><div class="log" aria-live="polite"><p class="pt">${p.o}</p></div><div class="ask">${order.map(q=>`<button>${q[0]}</button>`).join("")}</div><button class="go">Диагнозға өту</button></div>`));
+const c=[...b.querySelectorAll(".ask button")],left=()=>{b.querySelector(".left").textContent=`Қалған сұрақ: ${8-used.size}`;if(used.size===8)b.querySelector(".ask").hidden=true};left();
+c.forEach((x,i)=>x.onclick=()=>{used.add(order[i]);x.hidden=true;b.querySelector(".log").append(el(`<p class="me">${order[i][0]}</p>`),el(`<p class="pt">${order[i][1]}</p>`));left()});
+b.querySelector(".go").onclick=()=>{const got=[...used].filter(q=>q[2]).length;choose(p,"Ең ықтимал болжам қайсы?",p.h,h=>choose(p,"Бірінші қадамыңыз қандай?",p.a,a=>fin(p,got,h===p.hi,a===p.ai,order.filter(q=>q[2]&&!used.has(q)))))}}
+function choose(p,t,o,cb){const b=$("#g3");b.replaceChildren(el(`<div><div class="meta"><span>${p.n}</span></div><p class="q">${t}</p><div class="ask" style="grid-template-columns:1fr">${o.map(x=>`<button>${x}</button>`).join("")}</div></div>`));b.querySelectorAll("button").forEach((x,i)=>x.onclick=()=>cb(i))}
+function fin(p,got,h,a,lost){const b=$("#g3");b.replaceChildren(el(`<div><div class="score">${got} / 8</div><p class="sub">Маңызды сұрақ қойылды.</p><div class="fb"><b>Болжам: ${h?"дұрыс":"дұрысы – "+p.h[p.hi].toLowerCase()}</b><b>Алғашқы қадам: ${a?"дұрыс":"дұрысы – "+p.a[p.ai].toLowerCase()}</b><p style="margin-top:10px">${p.y}</p><small>Тексеретін көз: ${p.r}</small></div>${lost.length?`<h3 style="margin-top:22px">Қойылмаған маңызды сұрақтар</h3><ul class="rev">${lost.map(q=>`<li>${q[0]}</li>`).join("")}</ul>`:""}<button class="go">Басқа науқасты таңдау</button></div>`));b.querySelector(".go").onclick=pick}
+game0();game1();pick();
+const T=[["Ұғымды түсіндіру","Осы тақырыпты кезең-кезеңімен түсіндір: алдымен қарапайым ұқсастық, кейін механизмі, соңында клиникалық маңызы."],
+["Сұрақ қойып үйрету","Маған тәлімгер бол. Бір уақытта бір ғана сұрақ қой, жауабымды күт. Қателессем, дайын жауап берме, бағыттаушы сұрақ қой."],
+["Виртуалды науқас","Осы тақырыпқа сай ойдан шығарылған науқас рөлін ойна. Тек мен сұраған мәліметті бер, диагнозды айтпа. «Аяқтадым» дегенімде анамнезімді бағала."],
+["Тест құрастыру","Осы тақырыпқа 10 тест сұрағын жаз: 5 нұсқа, 1 дұрыс жауап. Жауап кілті мен түсіндірмесін ең соңында бөлек бер."],
+["Конспектімді тексеру","Төменде өз конспектімді беремін. Қате, түсініксіз және қалып қойған тұстарын көрсет, бірақ менің орныма қайта жазба."],
+["Сабақ жоспарын жасау","Осы тақырыпқа белсенді оқыту әдістері бар 50 минуттық сабақ жоспарын кесте түрінде жаса. Мақсаты, әрекеті, уақыты және бағалау тәсілі болсын."]];
+const K=["Сенімсіз тұстарыңды «тексеру қажет» деп белгіле.","Білмесең, ойдан құрастырма, білмейтініңді айт.","Терминдерді қазақша, жақшада латынша не ағылшынша бер.","Мен тексеруім керек сандар мен фактілерді соңында бөлек тізімде.","Жауабың 300 сөзден аспасын."];
+T.forEach((t,i)=>$("#task").add(new Option(t[0],i)));
+K.forEach((k,i)=>$("#cks").append(el(`<label class="ck"><input type="checkbox" ${i<4?"checked":""}><span>${k}</span></label>`)));
+function build(){const k=[...document.querySelectorAll("#cks input")].map((c,i)=>c.checked?"– "+K[i]:0).filter(Boolean);
+$("#out").textContent=`Мен ${$("#who").value}.\nТақырып: ${$("#topic").value.trim()||"[тақырыпты жазыңыз]"}.\n\n${T[$("#task").value][1]}`+(k.length?"\n\nТалаптар:\n"+k.join("\n"):"")+"\n\nҚазақ тілінде жауап бер."}
+$("#p2").addEventListener("input",build);build();
+$("#cp").onclick=async()=>{const t=$("#out").textContent;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();try{ok=document.execCommand("copy")}catch(_){}a.remove()}
+$("#cp").textContent=ok?"Сұраныс көшірілді":"Көшірілмеді, мәтінді қолмен белгілеңіз";setTimeout(()=>$("#cp").textContent="Сұранысты көшіру",2000)};
+</script>
+</body></html>
